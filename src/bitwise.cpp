@@ -8,6 +8,9 @@ constexpr std::uint32_t ENABLE_INTERRUPT = (1u << 1);
 constexpr std::uint32_t MASK_MODE = 0b00011100u;
 constexpr std::uint32_t MASK_SPEED = 0b11100000u;
 
+constexpr unsigned MODE_SHIFT = 2;
+constexpr unsigned SPEED_SHIFT = 5;
+
 void device_enable(uint32_t& config) {
     config |= ENABLE_DEVICE;
 }
@@ -34,6 +37,31 @@ void toggle_interrupt(uint32_t& config) {
     config ^= ENABLE_INTERRUPT;
 }
 
+const char* get_mode_name(std::uint32_t config) {
+    uint32_t mode = (config & MASK_MODE) >> 2;
+
+    switch (mode) {
+        case 0:
+            return "Idle";
+        case 1:
+            return "Initialization";
+        case 2:
+            return "Running";
+        case 3:
+            return "StandBy";
+        case 4:
+            return "Diagnostic";
+        case 5:
+            return "Maintenance";
+        case 6:
+        case 7:
+            return "Reserved";
+            
+        default:
+            return "unknown";
+    }
+}
+
 int main() {
     uint32_t config = 0x00000000;
     std::cout << "config orig : " << std::bitset<32>(config) << "\n";
@@ -44,7 +72,7 @@ int main() {
     device_enable_interrupt(config);
     std::cout << "config enable interrupt : " << std::bitset<32>(config) << "\n";
 
-    set_mode(config, uint8_t{6});
+    set_mode(config, uint8_t{2});
     std::cout << "config set mode : " << std::bitset<32>(config) << "\n";
 
     set_speed(config, uint8_t{7});
@@ -55,6 +83,9 @@ int main() {
 
     toggle_interrupt(config);
     std::cout << "config toggle interrupt : " << std::bitset<32>(config) << "\n";
+
+    auto e_mode = get_mode_name(config);
+    std::cout << "extracted mode: " << e_mode << "\n";
 
     return 0;
 }
