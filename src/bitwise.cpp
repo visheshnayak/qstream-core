@@ -62,6 +62,20 @@ const char* get_mode_name(std::uint32_t config) {
     }
 }
 
+void second_compliment() {
+    std::int8_t a = 10;
+    std::int8_t b = -10;
+
+    std::cout << "a: " << std::bitset<8>(a) << "\n";
+    std::cout << "b: " << std::bitset<8>(b) << "\n";
+
+    std::cout << "b: " << std::bitset<8>(a+b) << "\n";
+}
+
+std::int8_t decode_temperature(std::uint8_t raw) {
+    
+}
+
 int main() {
     uint32_t config = 0x00000000;
     std::cout << "config orig : " << std::bitset<32>(config) << "\n";
@@ -86,6 +100,8 @@ int main() {
 
     auto e_mode = get_mode_name(config);
     std::cout << "extracted mode: " << e_mode << "\n";
+
+    second_compliment();
 
     return 0;
 }
